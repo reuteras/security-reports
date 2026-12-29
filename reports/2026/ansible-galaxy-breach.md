@@ -179,6 +179,10 @@ The next update of a pinned collection will be downloaded from Galaxy, whose
 archives are not yet known to be intact. Before installing it, I will compare it
 with the release tag in the collection's git repository.
 
+Follow-up is in [issue #17](https://github.com/reuteras/security-reports/issues/17).
+It stays open, though no system is affected, to bring in new information such as
+the root cause, the attacker and the motivation.
+
 ## What I verified
 
 - Read the StepSecurity article, the forum thread, Lava's post and the Galaxy commit
@@ -199,6 +203,7 @@ connection is StepSecurity's.
 
 ### 2026-12-29
 
+- Tracking issue #17 added.
 - My systems checked: not affected.
 - First version.
 
