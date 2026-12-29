@@ -8,7 +8,7 @@
 | Affected          | The registry galaxy.ansible.com, reported from 2026-12-07 until it went offline 2026-12-26 |
 | Collections       | None known to be modified, but this is not ruled out                                       |
 | Impact            | Stolen Galaxy credentials; possible tampering with collections and roles                   |
-| My systems        | Not checked yet, see [My systems](#my-systems)                                             |
+| My systems        | Not affected, see [My systems](#my-systems)                                                |
 
 ## Summary
 
@@ -130,7 +130,54 @@ Other strings: the file name `pwnfrag.py`, a module named `pwn`, and
 
 ## My systems
 
-Not checked yet.
+Checked on 2026-12-29: **not affected.** One machine downloads collections from
+Galaxy, and it last did so before 2026-12-07 09:11 UTC.
+
+| System                       | Uses Galaxy                                   | Result       | Basis                                                                 |
+|------------------------------|-----------------------------------------------|--------------|-----------------------------------------------------------------------|
+| Ansible control node         | Yes: installs the pinned collections from Galaxy | Not affected | Last download 2026-12-03; nothing changed since, see [Control node](#control-node) |
+| Laptop                       | No: Homebrew `ansible` 15.1.0, collections included | Not affected | Built from the PyPI release of 2026-12-01; matches it, see [Laptop](#laptop) |
+| CI                           | Could have: ansible-lint installs collections | Not affected | ansible-lint was inactive in every run since 2026-12-07               |
+| Renovate                     | Yes: version lookups only                     | Not affected | Reads metadata, downloads no archives; no collection updates since 2026-12-01 |
+| Servers                      | No                                            | Not affected | No `ansible-galaxy` and no files installed from Galaxy                |
+| Other repositories           | No                                            | Not affected | No requirements files, Galaxy commands, ansible-lint hooks or `galaxy.yml` |
+| Galaxy account               | No                                            | Not affected | No "Ansible Galaxy" OAuth app in GitHub; I publish nothing, so no API token |
+
+No roles are installed from Galaxy anywhere.
+
+### Control node
+
+My Ansible configuration pins two collections, `ansible.posix` 2.2.2 and
+`community.general` 14.1.0, and the control node installs them with
+`ansible-galaxy collection install -r requirements.yml`. The pins last changed
+on 2026-12-01.
+
+| Collection                                 | Downloaded from Galaxy |
+|--------------------------------------------|------------------------|
+| `ansible.posix` 2.2.2                      | 2026-11-16 15:02 UTC   |
+| `community.library_inventory_filtering_v1` 1.1.5 (dependency) | 2026-11-16 15:03 UTC |
+| `community.general` 14.1.0                 | 2026-12-03 07:43 UTC   |
+
+The times come from the `.info` directories that `ansible-galaxy` writes. None of
+the 3,636 files under the collection path has a modification or change time after
+2026-12-07 09:11 UTC, and Galaxy's local API cache was last written on
+2026-12-03. So nothing was downloaded again during the window.
+
+### Laptop
+
+Homebrew's `ansible` 15.1.0 bundles its collections, among them the two above in
+the same versions. It was installed from a bottle on 2026-12-15, during the
+window, but the formula builds it from the PyPI source archive. Its SHA-256
+(`17d608b6…902fbf`) is the one PyPI lists for the upload of 2026-12-01 21:50 UTC.
+I diffed the installed `ansible_collections` against that archive: no file was
+changed or added; the only differences are tests, docs and dotfiles that Homebrew
+leaves out. There is nothing in `~/.ansible/collections` or the roles paths.
+
+### Next update
+
+The next update of a pinned collection will be downloaded from Galaxy, whose
+archives are not yet known to be intact. Before installing it, I will compare it
+with the release tag in the collection's git repository.
 
 ## What I verified
 
@@ -140,6 +187,9 @@ Not checked yet.
 - The release dates of `ansible` and `ansible-core` on PyPI. The latest ansible-core
   releases are from 2026-11-30.
 - None of the attacker's collection names are in the mirror's list on 2026-12-29.
+- My systems, on 2026-12-29: install times and file times of the collections,
+  CI logs since 2026-12-07, the Homebrew formula's source hash against PyPI, and a
+  diff of the installed collections against the PyPI archive.
 
 I have not seen the malicious uploads, and have not repeated StepSecurity's comparison.
 The hashes are copied from the article. The commit does not mention the incident; the
@@ -149,6 +199,7 @@ connection is StepSecurity's.
 
 ### 2026-12-29
 
+- My systems checked: not affected.
 - First version.
 
 ## References
